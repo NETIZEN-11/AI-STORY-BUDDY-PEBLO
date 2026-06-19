@@ -1,0 +1,41 @@
+name: peblo_story_buddy
+description: "Peblo AI Story Buddy & Quiz - A kid-friendly storytelling and quiz app."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  # BUG-009 / BUG-028 fix: tighter bounds reduce the chance of pulling
+  # an SDK that breaks the `confetti` 0.7 / `flutter_animate` 4.x combo.
+  # DEPLOY-007 fix: 3.27+ is required for `Color.withValues(alpha:)`,
+  # which the UI uses to dim surface text.
+  sdk: '>=3.4.0 <4.0.0'
+  flutter: ">=3.27.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+
+  # State management
+  flutter_riverpod: ^2.4.9
+
+  # TTS
+  flutter_tts: ^4.0.2
+
+  # Animations & Confetti
+  confetti: ^0.7.0
+  flutter_animate: ^4.3.0
+
+  # Typography
+  google_fonts: ^6.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  generate: true
