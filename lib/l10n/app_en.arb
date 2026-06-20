@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "Peblo Story Buddy",
+  "@appTitle": {
+    "description": "The app name shown above the story card."
+  },
+  "storyTitle": "Pip's Shiny Gear",
+  "storyBody": "Once upon a time, a clever little robot named Pip lost his shiny blue gear in the Whispering Woods. Brave and curious, Pip set out to find it. The wind whispered through the leaves, guiding him deeper into the forest, where twinkling fireflies lit his path home.",
+  "readMe": "Read Me a Story",
+  "reading": "Reading...",
+  "loading": "Loading...",
+  "retry": "Try Again",
+  "buddyHello": "Hi friend! Tap below and I'll read you a story.",
+  "buddyReading": "Shhh... listen carefully!",
+  "buddySuccess": "Yay! You did it!",
+  "quizTitle": "Quick Quiz!",
+  "correct": "Correct!",
+  "wrong": "Oops! Try once more",
+  "errorGeneric": "Oops! Story Buddy is resting. Let's try again.",
+  "errorNoTts": "Your device can't read stories right now."
+}
