@@ -1,4 +1,4 @@
-package com.example.peblo_story_buddy
+package com.peblo.storybuddy
 
 import io.flutter.embedding.android.FlutterActivity
 
