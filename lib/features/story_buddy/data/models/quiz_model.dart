@@ -1,6 +1,6 @@
 import '../../domain/entities/quiz.dart';
 
-/// Data Transfer Object for a quiz question.
+/// Data Transfer Object for a single quiz question.
 ///
 /// Validates the wire-format payload and maps to the domain [QuizQuestion].
 ///
@@ -71,4 +71,41 @@ class QuizDto {
         options: options,
         answer: answer,
       );
+}
+
+/// Data Transfer Object for a list of quiz questions.
+///
+/// Wraps the JSON shape `{ "questions": [ {...}, {...} ] }` and maps
+/// to a list of pure-domain [QuizQuestion]s.
+class QuizListDto {
+  final List<QuizDto> questions;
+
+  const QuizListDto({required this.questions});
+
+  /// Parse from a wire payload shaped like `{ "questions": [...] }`.
+  ///
+  /// Throws [FormatException] if `questions` is missing, not a list, or
+  /// empty, or if any inner question is malformed (validation is delegated
+  /// to [QuizDto.fromJson]).
+  factory QuizListDto.fromJson(Map<String, dynamic> json) {
+    final raw = json['questions'];
+    if (raw is! List) {
+      throw const FormatException('Quiz JSON missing "questions" array.');
+    }
+    if (raw.isEmpty) {
+      throw const FormatException('Quiz JSON contains no questions.');
+    }
+    final parsed = <QuizDto>[];
+    for (final item in raw) {
+      if (item is! Map<String, dynamic>) {
+        throw const FormatException('Each question must be a JSON object.');
+      }
+      parsed.add(QuizDto.fromJson(item));
+    }
+    return QuizListDto(questions: List<QuizDto>.unmodifiable(parsed));
+  }
+
+  /// Map every DTO in the list to a pure-domain [QuizQuestion].
+  List<QuizQuestion> toDomain() =>
+      questions.map((d) => d.toDomain()).toList(growable: false);
 }
