@@ -20,6 +20,11 @@ class AppColors {
   static const Color textSecondary = Color(0xFF6E6A8A);
   static const Color cardSurface = Colors.white;
 
+  // Child-friendly accent palette
+  static const Color softPink = Color(0xFFFF8FA3);
+  static const Color mintGreen = Color(0xFF8BC34A);
+  static const Color sunnyYellow = Color(0xFFFFD93D);
+
   // Dark variants
   static const Color darkBackground = Color(0xFF15132B);
   static const Color darkSurface = Color(0xFF1F1B3A);
