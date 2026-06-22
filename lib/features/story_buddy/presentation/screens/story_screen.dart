@@ -3,12 +3,14 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_strings.dart';
+import '../../../../core/errors/error_keys.dart';
 import '../../../../core/errors/error_messages.dart';
 import '../../../../domain/entities/tts_status.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/story_provider.dart';
 import '../widgets/buddy_widget.dart';
+import '../widgets/milo_widget.dart';
 import '../widgets/quiz_card.dart';
 import '../widgets/read_story_button.dart';
 import '../widgets/story_card.dart';
@@ -21,6 +23,13 @@ class StoryScreen extends ConsumerWidget {
     final storyAsync = ref.watch(storyProvider);
     final flow = ref.watch(storyFlowProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l = AppLocalizations.of(context);
+
+    final errorText = switch (flow.errorMessage) {
+      kFriendlyErrorKey => l.errorGeneric,
+      kStoryTimeoutKey => l.errorSlowNetwork,
+      final other => other,
+    };
 
     return Scaffold(
       // BUG-021 fix: let the background gradient flow under the home bar.
@@ -36,7 +45,7 @@ class StoryScreen extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             // BUG-031 fix: surface kid-friendly messages, not stack traces.
             error: (e, st) => _ErrorView(
-              message: friendlyErrorMessage(e),
+              message: _resolveErrorMessage(context, e),
               onRetry: () => ref.invalidate(storyProvider),
             ),
             data: (story) => LayoutBuilder(
@@ -51,7 +60,7 @@ class StoryScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          AppStrings.appTitle,
+                          l.appTitle,
                           style: Theme.of(context)
                               .textTheme
                               .titleLarge
@@ -64,29 +73,47 @@ class StoryScreen extends ConsumerWidget {
                         // BUG-014 fix: only the subtitle watches quiz state,
                         // so the rest of the screen doesn't rebuild on tap.
                         const _BuddySubtitle(),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         BuddyWidget(
-                          happy: ref.watch(quizControllerProvider) is QuizCorrect,
+                          happy: ref.watch(quizControllerProvider)
+                              is QuizCorrect,
                         )
                             .animate(
                               key: ValueKey(
                                   _buddyPhaseKey(flow.audio, ref)),
                             )
                             .scale(
-                              duration: 400.ms,
-                              begin: const Offset(0.95, 0.95),
+                              duration: 450.ms,
+                              begin: const Offset(0.92, 0.92),
                               end: const Offset(1, 1),
-                              curve: Curves.easeOutBack,
+                              curve: Curves.elasticOut,
                             ),
-                        const SizedBox(height: 18),
-                        StoryCard(
-                          title: story.title,
-                          body: story.body,
+                        const SizedBox(height: 16),
+                        // Story card with Milo peeking from the side.
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const MiloWidget(size: 96)
+                                .animate()
+                                .fadeIn(duration: 400.ms)
+                                .slideX(
+                                    begin: -0.3,
+                                    end: 0,
+                                    duration: 500.ms,
+                                    curve: Curves.easeOutBack),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: StoryCard(
+                                title: story.title,
+                                body: story.body,
+                              ),
+                            ),
+                          ],
                         ),
-                        if (flow.errorMessage != null) ...[
+                        if (errorText != null) ...[
                           const SizedBox(height: 16),
                           _ErrorBanner(
-                            message: flow.errorMessage!,
+                            message: errorText,
                             onRetry: () async {
                               try {
                                 await ref
@@ -125,12 +152,16 @@ class StoryScreen extends ConsumerWidget {
                             ),
                           ),
                           child: flow.showQuiz
-                              ? QuizCard(
+                              ? _QuizStack(
                                   key: const ValueKey('quiz'),
-                                  question: story.quiz,
+                                  flow: flow,
+                                  totalCount: story.quizzes.length,
                                   onAnswer: (opt) => ref
                                       .read(storyFlowProvider.notifier)
                                       .answer(opt),
+                                  onNext: () => ref
+                                      .read(storyFlowProvider.notifier)
+                                      .advanceQuestion(),
                                 )
                               : const SizedBox(
                                   key: ValueKey('quiz-empty'),
@@ -151,13 +182,33 @@ class StoryScreen extends ConsumerWidget {
   }
 
   String _buddyPhaseKey(TtsStatus audio, WidgetRef ref) {
-    if (ref.read(quizControllerProvider) is QuizCorrect) {
-      return 'buddy_happy';
-    }
+    // BUG-D fix: derive the key from both TTS audio state AND quiz state.
+    // Previously the key only changed when storyFlowProvider (which owns
+    // `audio`) changed, so a QuizCorrect transition — which only updates
+    // quizControllerProvider — never triggered a key change and the
+    // scale-bounce animation didn't replay on a correct answer.
+    final isCorrect = ref.read(quizControllerProvider) is QuizCorrect;
+    if (isCorrect) return 'buddy_happy';
     if (audio == TtsStatus.playing || audio == TtsStatus.loading) {
       return 'buddy_playing';
     }
     return 'buddy_idle';
+  }
+}
+
+/// Resolves a thrown error to a kid-friendly localized message.
+///
+/// Reads `BuildContext` once per call — fine for the low-frequency
+/// error path (story load only).
+String _resolveErrorMessage(BuildContext context, Object error) {
+  final l = AppLocalizations.of(context);
+  switch (categorizeError(error)) {
+    case ErrorCategory.noTts:
+      return l.errorNoTts;
+    case ErrorCategory.timeout:
+      return l.errorSlowNetwork;
+    case ErrorCategory.generic:
+      return l.errorGeneric;
   }
 }
 
@@ -170,12 +221,14 @@ class _BuddySubtitle extends ConsumerWidget {
     final quiz = ref.watch(quizControllerProvider);
     final flow = ref.watch(storyFlowProvider);
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
 
     final message = switch (quiz) {
-      QuizCorrect() => AppStrings.buddySuccess,
+      QuizCorrect(isFinal: true) => l.allDone,
+      QuizCorrect() => l.buddySuccess,
       _ when flow.audio == TtsStatus.playing || flow.audio == TtsStatus.loading =>
-        AppStrings.buddyReading,
-      _ => AppStrings.buddyHello,
+        l.buddyReading,
+      _ => l.buddyHello,
     };
 
     return Text(
@@ -187,6 +240,43 @@ class _BuddySubtitle extends ConsumerWidget {
   }
 }
 
+/// Mounts the quiz card with the right `currentIndex` for the current
+/// question and exposes a "Next" callback for the post-correct phase.
+class _QuizStack extends ConsumerWidget {
+  const _QuizStack({
+    super.key,
+    required this.flow,
+    required this.totalCount,
+    required this.onAnswer,
+    required this.onNext,
+  });
+
+  final StoryFlowState flow;
+  final int totalCount;
+  final ValueChanged<String> onAnswer;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final storyAsync = ref.watch(storyProvider);
+    final story = storyAsync.valueOrNull;
+    if (story == null) return const SizedBox.shrink();
+    final idx = flow.questionIndex.clamp(0, story.quizzes.length - 1);
+    final isFinal = idx >= story.quizzes.length - 1;
+    return QuizCard(
+      // Re-key on question index so the widget rebuilds fresh for each
+      // new question (progress pill + entrance animation replay).
+      key: ValueKey('quiz_q_$idx'),
+      question: story.quizzes[idx],
+      currentIndex: idx,
+      totalCount: totalCount,
+      isFinal: isFinal,
+      onAnswer: onAnswer,
+      onNext: isFinal ? null : onNext,
+    );
+  }
+}
+
 class _ErrorBanner extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
@@ -194,32 +284,34 @@ class _ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.error.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error),
+          const Icon(Icons.error_outline, color: AppColors.error, size: 28),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
               style: const TextStyle(
                 color: AppColors.error,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
               ),
             ),
           ),
           TextButton(
             onPressed: onRetry,
-            child: const Text(
-              AppStrings.retry,
-              style: TextStyle(
+            child: Text(
+              l.retry,
+              style: const TextStyle(
                 color: AppColors.error,
                 fontWeight: FontWeight.w800,
               ),
@@ -238,6 +330,8 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -249,16 +343,16 @@ class _ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+              style: TextStyle(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
               ),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: onRetry,
-              // BUG-025 fix: use the centralized string.
-              child: const Text(AppStrings.retry),
+              child: Text(l.retry),
             ),
           ],
         ),

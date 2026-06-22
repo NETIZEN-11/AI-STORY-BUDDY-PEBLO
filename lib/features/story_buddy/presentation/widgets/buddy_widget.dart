@@ -37,33 +37,20 @@ class _BuddyPainter extends CustomPainter {
 
   final bool happy;
 
-  // Reusable paint objects — allocated once per painter instance.
+  // Paints whose properties are fully constant across frames — safe to share
+  // as static finals because they are never mutated after construction.
   static final Paint _shadow = Paint()
     ..color = Colors.black.withValues(alpha: 0.08)
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
 
-  static final Paint _antenna = Paint()
-    ..color = AppColors.primary
-    ..strokeWidth = 0.04
-    ..strokeCap = StrokeCap.round;
-
   static final Paint _antennaTip = Paint()..color = AppColors.secondary;
-
-  static final Paint _head = Paint();
-
   static final Paint _face = Paint()..color = const Color(0xFF1F1B3A);
-
   static final Paint _eye = Paint()..color = AppColors.secondary;
-
-  static final Paint _mouth = Paint()
-    ..color = AppColors.secondary
-    ..strokeWidth = 0.025
-    ..strokeCap = StrokeCap.round
-    ..style = PaintingStyle.stroke;
-
   static final Paint _cheek = Paint()
     ..color = AppColors.accent.withValues(alpha: 0.7);
 
+  // Paths defined in normalised [0..1] coordinates — reused across frames
+  // by applying a canvas scale transform before drawing.
   static final Path _smileHappy = Path()
     ..moveTo(0.4, 0.56)
     ..quadraticBezierTo(0.5, 0.64, 0.6, 0.56);
@@ -83,11 +70,15 @@ class _BuddyPainter extends CustomPainter {
       _shadow,
     );
 
-    // Antenna
+    // Antenna — strokeWidth must be proportional to canvas size, so we
+    // create a local Paint rather than mutating the shared static instance.
     canvas.drawLine(
       Offset(w * 0.5, h * 0.05),
       Offset(w * 0.5, h * 0.22),
-      _antenna..strokeWidth = w * 0.04,
+      Paint()
+        ..color = AppColors.primary
+        ..strokeWidth = w * 0.04
+        ..strokeCap = StrokeCap.round,
     );
     canvas.drawCircle(
       Offset(w * 0.5, h * 0.05),
@@ -95,17 +86,23 @@ class _BuddyPainter extends CustomPainter {
       _antennaTip,
     );
 
-    // Head (rounded square) with vertical gradient
+    // Head (rounded square) with vertical gradient.
+    // The shader references a concrete Rect so a local Paint is required;
+    // sharing it across frames would cause the gradient to render with the
+    // last frame's geometry on the current frame's geometry.
     final headRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(w * 0.15, h * 0.18, w * 0.7, h * 0.6),
       Radius.circular(w * 0.18),
     );
-    _head.shader = const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF8B7CFF), AppColors.primary],
-    ).createShader(headRect.outerRect);
-    canvas.drawRRect(headRect, _head);
+    canvas.drawRRect(
+      headRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF8B7CFF), AppColors.primary],
+        ).createShader(headRect.outerRect),
+    );
 
     // Face screen
     final faceRect = RRect.fromRectAndRadius(
@@ -119,11 +116,23 @@ class _BuddyPainter extends CustomPainter {
     canvas.drawCircle(Offset(w * 0.4, eyeY), w * 0.04, _eye);
     canvas.drawCircle(Offset(w * 0.6, eyeY), w * 0.04, _eye);
 
-    // Mouth (scaled by canvas transform so the static path can be reused)
+    // Mouth — the path is defined in normalised [0..1] space, so we apply
+    // a scale transform instead of rebuilding the path each frame.
+    // BUG-J fix: translate to (0, 0) — not (w, h) — before scaling by
+    // (w, h). Translating by (w, h) first would push every point one full
+    // canvas-width/height off-screen before the scale is applied.
+    // BUG-A fix: strokeWidth is proportional to canvas size; use a local
+    // Paint so the shared static instance is never mutated.
     canvas.save();
-    canvas.translate(w, h);
     canvas.scale(w, h);
-    canvas.drawPath(happy ? _smileHappy : _smileIdle, _mouth..strokeWidth = 0.025);
+    canvas.drawPath(
+      happy ? _smileHappy : _smileIdle,
+      Paint()
+        ..color = AppColors.secondary
+        ..strokeWidth = 0.025
+        ..strokeCap = StrokeCap.round
+        ..style = PaintingStyle.stroke,
+    );
     canvas.restore();
 
     // Cheeks

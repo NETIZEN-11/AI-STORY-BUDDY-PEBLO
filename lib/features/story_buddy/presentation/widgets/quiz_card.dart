@@ -5,16 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_strings.dart';
 import '../../domain/entities/quiz.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../providers/quiz_provider.dart';
 import 'option_tile.dart';
 
 /// Magic constants kept in one place so designers can tune the feel
 /// without hunting through widget code.
 class _QuizConstants {
-  static const Duration confettiDuration = Duration(seconds: 1);
-  static const Duration confettiCooldown = Duration(milliseconds: 500);
+  static const Duration confettiDuration = Duration(milliseconds: 1200);
   static const double maxCardWidth = 480;
 }
 
@@ -22,20 +21,25 @@ class _QuizConstants {
 ///
 /// • Renders 2..N options from the JSON `options` list — works for 3, 4, 5+.
 /// • Wrong answer: horizontal shake + haptic; user can retry.
-/// • Correct answer: confetti burst + celebratory state.
-///
-/// BUG-010 fix: the card is wrapped in a max-width ConstrainedBox so
-/// tablet renders don't look like a billboard.
-/// BUG-018 fix: confetti bursts are throttled to one per [_QuizConstants.confettiCooldown].
-/// BUG-037 fix: confetti duration is named, not magic.
+/// • Correct answer: confetti burst + celebratory state, then auto-advance
+///   to the next question. On the FINAL question we hold on the
+///   celebration screen so the user can enjoy it.
 class QuizCard extends ConsumerStatefulWidget {
   final QuizQuestion question;
   final ValueChanged<String> onAnswer;
+  final bool isFinal;
+  final VoidCallback? onNext;
+  final int currentIndex;
+  final int totalCount;
 
   const QuizCard({
     super.key,
     required this.question,
     required this.onAnswer,
+    required this.currentIndex,
+    required this.totalCount,
+    this.isFinal = false,
+    this.onNext,
   });
 
   @override
@@ -45,7 +49,7 @@ class QuizCard extends ConsumerStatefulWidget {
 class _QuizCardState extends ConsumerState<QuizCard> {
   final _confettiCtrl =
       ConfettiController(duration: _QuizConstants.confettiDuration);
-  DateTime? _lastConfettiAt;
+  bool _confettiPlayed = false;
 
   @override
   void dispose() {
@@ -59,16 +63,15 @@ class _QuizCardState extends ConsumerState<QuizCard> {
 
   void _onCorrect() {
     HapticFeedback.heavyImpact();
-    final now = DateTime.now();
-    if (_lastConfettiAt == null ||
-        now.difference(_lastConfettiAt!) >= _QuizConstants.confettiCooldown) {
+    if (!_confettiPlayed) {
       _confettiCtrl.play();
-      _lastConfettiAt = now;
+      _confettiPlayed = true;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final quizState = ref.watch(quizControllerProvider);
     final isCorrect = quizState is QuizCorrect;
     final wrongSel = quizState is QuizWrong ? quizState.selected : null;
@@ -80,18 +83,18 @@ class _QuizCardState extends ConsumerState<QuizCard> {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(
           color: isCorrect
               ? AppColors.success
-              : AppColors.primary.withValues(alpha: 0.15),
-          width: 2,
+              : AppColors.primary.withValues(alpha: 0.18),
+          width: 2.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -99,15 +102,35 @@ class _QuizCardState extends ConsumerState<QuizCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Progress pill: "Question 1 of 4"
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              l.quizProgress(
+                widget.currentIndex + 1,
+                widget.totalCount,
+              ),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.psychology, color: AppColors.secondary),
-              const SizedBox(width: 8),
+              const Icon(Icons.psychology,
+                  color: AppColors.secondary, size: 28),
+              const SizedBox(width: 10),
               Text(
-                AppStrings.quizTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
+                l.quizTitle,
+                style: theme.textTheme.titleLarge?.copyWith(
                   color: AppColors.primary,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
             ],
@@ -116,8 +139,9 @@ class _QuizCardState extends ConsumerState<QuizCard> {
           Text(
             widget.question.question,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              height: 1.3,
+              fontWeight: FontWeight.w800,
+              height: 1.35,
+              fontSize: 18,
             ),
           ),
           const SizedBox(height: 18),
@@ -125,10 +149,6 @@ class _QuizCardState extends ConsumerState<QuizCard> {
                 (e) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: OptionTile(
-                    // BUG-010 follow-up: key is unique per question +
-                    // option index, so two quizzes sharing option text
-                    // can't collide and Flutter won't reuse the wrong
-                    // OptionTile element across quizzes.
                     key: ValueKey(
                         'q_${widget.question.question}_opt_${e.key}_${wrongSel ?? ''}_${isCorrect ? 'ok' : 'pending'}'),
                     label: e.value,
@@ -150,26 +170,64 @@ class _QuizCardState extends ConsumerState<QuizCard> {
               ),
           if (isCorrect)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: 10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Icons.celebration,
-                      color: AppColors.success, size: 20),
-                  const SizedBox(width: 6),
+                      color: AppColors.success, size: 26),
+                  const SizedBox(width: 8),
                   Text(
-                    AppStrings.correct,
+                    l.correct,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: AppColors.success,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 20,
                     ),
                   ),
                 ],
               ),
             )
                 .animate()
-                .scale(duration: 400.ms, curve: Curves.elasticOut)
+                .scale(duration: 450.ms, curve: Curves.elasticOut)
                 .fadeIn(duration: 250.ms),
+          if (isCorrect && !widget.isFinal && widget.onNext != null) ...[
+            const SizedBox(height: 14),
+            Center(
+              child: FilledButton.tonalIcon(
+                onPressed: widget.onNext,
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: Text(l.nextQuestion),
+                style: FilledButton.styleFrom(
+                  backgroundColor:
+                      AppColors.primary.withValues(alpha: 0.12),
+                  foregroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 22, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (isCorrect && widget.isFinal)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Center(
+                child: Text(
+                  l.allDone,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: AppColors.secondary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                  ),
+                ),
+              )
+                  .animate()
+                  .fadeIn(duration: 350.ms)
+                  .slideY(begin: 0.2, end: 0, curve: Curves.easeOutBack),
+            ),
         ],
       ),
     );
@@ -202,7 +260,7 @@ class _QuizCardState extends ConsumerState<QuizCard> {
                 blastDirection: 1.5708, // downward
                 blastDirectionality: BlastDirectionality.explosive,
                 emissionFrequency: 0.05,
-                numberOfParticles: 24,
+                numberOfParticles: 28,
                 gravity: 0.3,
                 shouldLoop: false,
                 colors: const [
@@ -210,6 +268,7 @@ class _QuizCardState extends ConsumerState<QuizCard> {
                   AppColors.secondary,
                   AppColors.accent,
                   AppColors.success,
+                  AppColors.softPink,
                 ],
               ),
             ],

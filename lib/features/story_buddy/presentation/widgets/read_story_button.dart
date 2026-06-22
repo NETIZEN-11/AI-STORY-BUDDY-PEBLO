@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../domain/entities/tts_status.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Primary "Read Me a Story" button.
 ///
@@ -17,14 +18,14 @@ class ReadStoryButton extends StatelessWidget {
     required this.onTap,
   });
 
-  String get _label {
+  String _label(AppLocalizations l) {
     switch (status) {
       case TtsStatus.loading:
-        return 'Loading...';
+        return l.loading;
       case TtsStatus.playing:
-        return 'Reading...';
+        return l.reading;
       default:
-        return 'Read Me a Story';
+        return l.readMe;
     }
   }
 
@@ -32,16 +33,20 @@ class ReadStoryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final label = _label(l);
+
     return Semantics(
       button: true,
-      label: _label,
+      label: label,
+      hint: _enabled ? 'Tap to start reading' : 'Reading in progress',
       child: SizedBox(
         width: double.infinity,
-        height: 64,
+        height: 68,
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: AppColors.primaryButtonGradient,
-            borderRadius: BorderRadius.circular(32),
+            borderRadius: BorderRadius.circular(34),
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.35),
@@ -53,13 +58,13 @@ class ReadStoryButton extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(32),
+              borderRadius: BorderRadius.circular(34),
               onTap: _enabled ? onTap : null,
               child: Center(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 200),
                   child: Row(
-                    key: ValueKey(_label),
+                    key: ValueKey(label),
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (status == TtsStatus.loading ||
@@ -77,7 +82,7 @@ class ReadStoryButton extends StatelessWidget {
                             color: Colors.white, size: 26),
                       const SizedBox(width: 12),
                       Text(
-                        _label,
+                        label,
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
