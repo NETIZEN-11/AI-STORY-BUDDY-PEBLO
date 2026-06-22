@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_kn.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +94,11 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('hi'),
+    Locale('kn')
+  ];
 
   /// The app name shown above the story card.
   ///
@@ -100,17 +106,17 @@ abstract class AppLocalizations {
   /// **'Peblo Story Buddy'**
   String get appTitle;
 
-  /// No description provided for @storyTitle.
+  /// Title of the bedtime poem that the buddy reads aloud.
   ///
   /// In en, this message translates to:
-  /// **'Pip\'s Shiny Gear'**
-  String get storyTitle;
+  /// **'Milo the Little Kitten'**
+  String get poemTitle;
 
-  /// No description provided for @storyBody.
+  /// The full poem body read aloud by the TTS engine.
   ///
   /// In en, this message translates to:
-  /// **'Once upon a time, a clever little robot named Pip lost his shiny blue gear in the Whispering Woods. Brave and curious, Pip set out to find it. The wind whispered through the leaves, guiding him deeper into the forest, where twinkling fireflies lit his path home.'**
-  String get storyBody;
+  /// **'Milo the kitten tiptoed out one day,\nTo chase the silver raindrops at play.\nThe garden was wet, the puddles were deep,\nAnd Milo was lost, with a scared little peep.\n\nHe mewed and he mewed for his warm yellow bed,\nAnd thought of the saucer of milk just ahead.\nThen out from the hedge came a firefly bright,\nWho hummed, \"Follow me, little one — follow my light.\"\n\nThey splashed through the rain, through the whispering trees,\nPast robins and hedgehogs and buzzing bumblebees.\nThe firefly glowed like a tiny gold star,\nAnd Milo felt brave, no matter how far.\n\nAt last through the gate, he saw home\'s golden glow,\nHe purred, \"Thank you, friend,\" with a heart all aglow.\nHe curled on his blanket, soft, snug, and warm,\nSafe, sleepy, and dreaming — safe from the storm.'**
+  String get poemBody;
 
   /// No description provided for @readMe.
   ///
@@ -160,6 +166,12 @@ abstract class AppLocalizations {
   /// **'Quick Quiz!'**
   String get quizTitle;
 
+  /// Progress label shown above each question in the quiz card.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String quizProgress(int current, int total);
+
   /// No description provided for @correct.
   ///
   /// In en, this message translates to:
@@ -172,6 +184,18 @@ abstract class AppLocalizations {
   /// **'Oops! Try once more'**
   String get wrong;
 
+  /// No description provided for @allDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Wow! You finished all the questions!'**
+  String get allDone;
+
+  /// No description provided for @nextQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next question!'**
+  String get nextQuestion;
+
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:
@@ -183,6 +207,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your device can\'t read stories right now.'**
   String get errorNoTts;
+
+  /// No description provided for @errorSlowNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The story is taking a while to load. Please check your internet and try again.'**
+  String get errorSlowNetwork;
+
+  /// Quiz question 1 (character identity).
+  ///
+  /// In en, this message translates to:
+  /// **'What is the name of the little kitten in the poem?'**
+  String get q1Question;
+
+  /// No description provided for @q1Option0.
+  ///
+  /// In en, this message translates to:
+  /// **'Milo'**
+  String get q1Option0;
+
+  /// No description provided for @q1Option1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pip'**
+  String get q1Option1;
+
+  /// No description provided for @q1Option2.
+  ///
+  /// In en, this message translates to:
+  /// **'Luna'**
+  String get q1Option2;
+
+  /// No description provided for @q1Option3.
+  ///
+  /// In en, this message translates to:
+  /// **'Whiskers'**
+  String get q1Option3;
+
+  /// No description provided for @q1Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Milo'**
+  String get q1Answer;
+
+  /// Quiz question 2 (poem detail).
+  ///
+  /// In en, this message translates to:
+  /// **'What was Milo chasing at the start of the poem?'**
+  String get q2Question;
+
+  /// No description provided for @q2Option0.
+  ///
+  /// In en, this message translates to:
+  /// **'A red ball'**
+  String get q2Option0;
+
+  /// No description provided for @q2Option1.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver raindrops'**
+  String get q2Option1;
+
+  /// No description provided for @q2Option2.
+  ///
+  /// In en, this message translates to:
+  /// **'A yellow bird'**
+  String get q2Option2;
+
+  /// No description provided for @q2Option3.
+  ///
+  /// In en, this message translates to:
+  /// **'A wet leaf'**
+  String get q2Option3;
+
+  /// No description provided for @q2Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver raindrops'**
+  String get q2Answer;
+
+  /// Quiz question 3 (poem detail).
+  ///
+  /// In en, this message translates to:
+  /// **'Who came out of the hedge to help Milo find his way?'**
+  String get q3Question;
+
+  /// No description provided for @q3Option0.
+  ///
+  /// In en, this message translates to:
+  /// **'A friendly firefly'**
+  String get q3Option0;
+
+  /// No description provided for @q3Option1.
+  ///
+  /// In en, this message translates to:
+  /// **'A buzzing bee'**
+  String get q3Option1;
+
+  /// No description provided for @q3Option2.
+  ///
+  /// In en, this message translates to:
+  /// **'A robin'**
+  String get q3Option2;
+
+  /// No description provided for @q3Option3.
+  ///
+  /// In en, this message translates to:
+  /// **'A hedgehog'**
+  String get q3Option3;
+
+  /// No description provided for @q3Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'A friendly firefly'**
+  String get q3Answer;
+
+  /// Quiz question 4 (poem detail).
+  ///
+  /// In en, this message translates to:
+  /// **'Where did Milo fall asleep at the end?'**
+  String get q4Question;
+
+  /// No description provided for @q4Option0.
+  ///
+  /// In en, this message translates to:
+  /// **'In a tree'**
+  String get q4Option0;
+
+  /// No description provided for @q4Option1.
+  ///
+  /// In en, this message translates to:
+  /// **'Under the hedge'**
+  String get q4Option1;
+
+  /// No description provided for @q4Option2.
+  ///
+  /// In en, this message translates to:
+  /// **'On his warm blanket at home'**
+  String get q4Option2;
+
+  /// No description provided for @q4Option3.
+  ///
+  /// In en, this message translates to:
+  /// **'By the puddles'**
+  String get q4Option3;
+
+  /// No description provided for @q4Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'On his warm blanket at home'**
+  String get q4Answer;
 }
 
 class _AppLocalizationsDelegate
@@ -196,7 +370,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'hi', 'kn'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -207,6 +381,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'kn':
+      return AppLocalizationsKn();
   }
 
   throw FlutterError(
