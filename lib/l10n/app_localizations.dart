@@ -142,6 +142,12 @@ abstract class AppLocalizations {
   /// **'Try Again'**
   String get retry;
 
+  /// No description provided for @showQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Quiz'**
+  String get showQuiz;
+
   /// No description provided for @buddyHello.
   ///
   /// In en, this message translates to:
@@ -213,6 +219,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The story is taking a while to load. Please check your internet and try again.'**
   String get errorSlowNetwork;
+
+  /// Shown when a story payload returns zero quiz questions.
+  ///
+  /// In en, this message translates to:
+  /// **'No quiz questions for this story yet. Check back soon!'**
+  String get noQuizzes;
+
+  /// Title shown at the top of the language picker sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languagePicker;
+
+  /// No description provided for @englishLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get englishLabel;
+
+  /// No description provided for @hindiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'हिन्दी'**
+  String get hindiLabel;
+
+  /// No description provided for @kannadaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ಕನ್ನಡ'**
+  String get kannadaLabel;
 
   /// Quiz question 1 (character identity).
   ///

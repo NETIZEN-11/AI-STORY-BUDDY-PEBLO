@@ -31,6 +31,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get retry => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ';
 
   @override
+  String get showQuiz => 'ರಸಪ್ರಶ್ನೆ ತೋರಿಸಿ';
+
+  @override
   String get buddyHello =>
       'ನಮಸ್ಕಾರ ಸ್ನೇಹಿತ! ಕೆಳಗೆ ಒತ್ತಿ, ನಾನು ನಿಮಗೆ ಕಥೆ ಹೇಳುತ್ತೇನೆ.';
 
@@ -70,6 +73,22 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get errorSlowNetwork =>
       'ಕಥೆ ಲೋಡ್ ಆಗಲು ಸ್ವಲ್ಪ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get noQuizzes =>
+      'ಈ ಕಥೆಗೆ ಇನ್ನೂ ಪ್ರಶ್ನೆಗಳಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಬನ್ನಿ!';
+
+  @override
+  String get languagePicker => 'ಭಾಷೆ';
+
+  @override
+  String get englishLabel => 'English';
+
+  @override
+  String get hindiLabel => 'हिन्दी';
+
+  @override
+  String get kannadaLabel => 'ಕನ್ನಡ';
 
   @override
   String get q1Question => 'ಕವಿತೆಯಲ್ಲಿ ಚಿಕ್ಕ ಬೆಕ್ಕಿನ ಹೆಸರೇನು?';

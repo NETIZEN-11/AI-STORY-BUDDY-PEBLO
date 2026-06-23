@@ -18,6 +18,7 @@
   "reading": "Reading...",
   "loading": "Loading...",
   "retry": "Try Again",
+  "showQuiz": "Show Quiz",
 
   "buddyHello": "Hi friend! Tap below and I'll read you a story.",
   "buddyReading": "Shhh... listen carefully!",
@@ -40,6 +41,19 @@
   "errorGeneric": "Oops! Story Buddy is resting. Let's try again.",
   "errorNoTts": "Your device can't read stories right now.",
   "errorSlowNetwork": "The story is taking a while to load. Please check your internet and try again.",
+
+  "noQuizzes": "No quiz questions for this story yet. Check back soon!",
+  "@noQuizzes": {
+    "description": "Shown when a story payload returns zero quiz questions."
+  },
+
+  "languagePicker": "Language",
+  "@languagePicker": {
+    "description": "Title shown at the top of the language picker sheet."
+  },
+  "englishLabel": "English",
+  "hindiLabel": "हिन्दी",
+  "kannadaLabel": "ಕನ್ನಡ",
 
   "q1Question": "What is the name of the little kitten in the poem?",
   "@q1Question": { "description": "Quiz question 1 (character identity)." },

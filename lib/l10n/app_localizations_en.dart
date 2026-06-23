@@ -31,6 +31,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retry => 'Try Again';
 
   @override
+  String get showQuiz => 'Show Quiz';
+
+  @override
   String get buddyHello => 'Hi friend! Tap below and I\'ll read you a story.';
 
   @override
@@ -68,6 +71,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSlowNetwork =>
       'The story is taking a while to load. Please check your internet and try again.';
+
+  @override
+  String get noQuizzes =>
+      'No quiz questions for this story yet. Check back soon!';
+
+  @override
+  String get languagePicker => 'Language';
+
+  @override
+  String get englishLabel => 'English';
+
+  @override
+  String get hindiLabel => 'हिन्दी';
+
+  @override
+  String get kannadaLabel => 'ಕನ್ನಡ';
 
   @override
   String get q1Question => 'What is the name of the little kitten in the poem?';

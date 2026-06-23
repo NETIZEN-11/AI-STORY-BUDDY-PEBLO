@@ -31,6 +31,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get retry => 'फिर से कोशिश करें';
 
   @override
+  String get showQuiz => 'प्रश्नोत्तरी दिखाएं';
+
+  @override
   String get buddyHello =>
       'नमस्ते दोस्त! नीचे दबाओ, मैं तुम्हें कहानी सुनाता हूँ।';
 
@@ -71,6 +74,22 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get errorSlowNetwork =>
       'कहानी लोड होने में थोड़ा समय लग रहा है। कृपया अपना इंटरनेट देखें और फिर कोशिश करें।';
+
+  @override
+  String get noQuizzes =>
+      'इस कहानी के लिए अभी कोई सवाल नहीं है। थोड़ी देर बाद देखें!';
+
+  @override
+  String get languagePicker => 'भाषा';
+
+  @override
+  String get englishLabel => 'English';
+
+  @override
+  String get hindiLabel => 'हिन्दी';
+
+  @override
+  String get kannadaLabel => 'ಕನ್ನಡ';
 
   @override
   String get q1Question => 'कविता में नन्हीं बिल्ली का नाम क्या है?';
