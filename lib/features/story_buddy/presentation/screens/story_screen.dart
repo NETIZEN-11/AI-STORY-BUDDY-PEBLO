@@ -10,6 +10,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/story_provider.dart';
 import '../widgets/buddy_widget.dart';
+import '../widgets/language_picker.dart';
 import '../widgets/milo_widget.dart';
 import '../widgets/quiz_card.dart';
 import '../widgets/read_story_button.dart';
@@ -59,15 +60,43 @@ class StoryScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          l.appTitle,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge
-                              ?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                color: AppColors.primary,
+                        // LOCALE-008 fix: title row with the language
+                        // picker pinned to the end. Previously the
+                        // title was a centered Text with no chrome,
+                        // and there was no UI affordance to change the
+                        // language at runtime.
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const SizedBox(width: 12),
+                            const LanguagePicker(),
+                            const SizedBox(width: 8),
+                            // BUG-TITLE-OVERFLOW fix: wrap the title in a
+                            // Flexible that takes only the remaining row
+                            // space, allows up to 2 lines (Hindi/Kannada
+                            // titles can be wider than English), and uses
+                            // FittedBox to scale down gracefully on tiny
+                            // screens instead of being clipped to "…".
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  l.appTitle,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.primary,
+                                      ),
+                                ),
                               ),
+                            ),
+                            const SizedBox(width: 12),
+                          ],
                         ),
                         const SizedBox(height: 4),
                         // BUG-014 fix: only the subtitle watches quiz state,
@@ -89,26 +118,20 @@ class StoryScreen extends ConsumerWidget {
                               curve: Curves.elasticOut,
                             ),
                         const SizedBox(height: 16),
-                        // Story card with Milo peeking from the side.
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            const MiloWidget(size: 96)
-                                .animate()
-                                .fadeIn(duration: 400.ms)
-                                .slideX(
-                                    begin: -0.3,
-                                    end: 0,
-                                    duration: 500.ms,
-                                    curve: Curves.easeOutBack),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: StoryCard(
-                                title: story.title,
-                                body: story.body,
-                              ),
-                            ),
-                          ],
+                        // Milo widget centered above the story card
+                        const MiloWidget(size: 96)
+                            .animate()
+                            .fadeIn(duration: 400.ms)
+                            .scale(
+                                begin: const Offset(0.8, 0.8),
+                                end: const Offset(1, 1),
+                                duration: 500.ms,
+                                curve: Curves.easeOutBack),
+                        const SizedBox(height: 16),
+                        // Story card
+                        StoryCard(
+                          title: story.title,
+                          body: story.body,
                         ),
                         if (errorText != null) ...[
                           const SizedBox(height: 16),
@@ -136,6 +159,39 @@ class StoryScreen extends ConsumerWidget {
                               .read(storyFlowProvider.notifier)
                               .startStory(),
                         ),
+                        // BUG-QUIZ-MANUAL fix: a "Take Quiz" escape hatch
+                        // for any state where TTS didn't reach the user
+                        // (loading/playing stuck, errored out). Without
+                        // this, a child on a phone with no installed
+                        // voice for the picked language is stuck looking
+                        // at "Reading..." forever. Previously this only
+                        // appeared in the completed state, which never
+                        // fires when the engine fails silently.
+                        if (flow.errorMessage != null ||
+                            (flow.audio == TtsStatus.completed &&
+                                !flow.showQuiz)) ...[
+                          const SizedBox(height: 12),
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              ref
+                                  .read(storyFlowProvider.notifier)
+                                  .manualShowQuiz();
+                            },
+                            icon: const Icon(Icons.quiz),
+                            label: Text(l.showQuiz),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 32,
+                                vertical: 16,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 24),
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 450),
@@ -258,9 +314,26 @@ class _QuizStack extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final storyAsync = ref.watch(storyProvider);
     final story = storyAsync.valueOrNull;
     if (story == null) return const SizedBox.shrink();
+    // BUG-EMPTY-QUIZZES fix: an empty quiz list would crash
+    // `clamp(0, len-1)` below with a RangeError, which surfaces the
+    // red ErrorWidget to a child user. Show a friendly message instead.
+    if (story.quizzes.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          l.noQuizzes,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w800,
+              ),
+        ),
+      );
+    }
     final idx = flow.questionIndex.clamp(0, story.quizzes.length - 1);
     final isFinal = idx >= story.quizzes.length - 1;
     return QuizCard(

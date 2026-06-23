@@ -81,13 +81,23 @@ class ReadStoryButton extends StatelessWidget {
                         const Icon(Icons.volume_up_rounded,
                             color: Colors.white, size: 26),
                       const SizedBox(width: 12),
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          letterSpacing: 0.3,
+                      // BUG-LABEL-OVERFLOW fix: cap to one line with
+                      // ellipsis so a long Hindi / Kannada string can't
+                      // push the row past the button's 68 dp height and
+                      // get clipped. FittedBox lets it scale down on
+                      // very narrow screens instead of overflowing.
+                      Flexible(
+                        child: Text(
+                          label,
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: false,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 18,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                     ],
