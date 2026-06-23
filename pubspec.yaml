@@ -35,6 +35,12 @@ dependencies:
   # JSON-lines error log under the app's cache directory).
   path_provider: ^2.1.4
 
+  # Persist the user's chosen language so it survives app restarts
+  # (LOCALE-001 fix: was always reset to device locale on relaunch).
+  # Pinned to <2.7.0 because 2.7.0 made the getters async, which would
+  # have broken every existing call site — see shared_preferences CHANGELOG.
+  shared_preferences: ">=2.2.3 <2.7.0"
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
