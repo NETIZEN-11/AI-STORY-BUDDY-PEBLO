@@ -41,6 +41,22 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // Web Speech API fallback for TTS
+    window.webSpeechSynth = window.speechSynthesis;
+    
+    // Ensure voices are loaded
+    if (window.speechSynthesis) {
+      // Load voices on page load
+      let voices = window.speechSynthesis.getVoices();
+      if (voices.length === 0) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          voices = window.speechSynthesis.getVoices();
+          console.log('Web Speech API: Loaded ' + voices.length + ' voices');
+        };
+      }
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
