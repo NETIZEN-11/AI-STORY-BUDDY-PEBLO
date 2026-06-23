@@ -64,4 +64,82 @@ void main() {
       expect(q.options, ['a', 'b']);
     });
   });
+
+  group('QuizListDto.fromJson', () {
+    const valid = {
+      'questions': [
+        {
+          'question': 'q1',
+          'options': ['a', 'b'],
+          'answer': 'a',
+        },
+        {
+          'question': 'q2',
+          'options': ['c', 'd', 'e'],
+          'answer': 'd',
+        },
+      ],
+    };
+
+    test('parses a 2-question list', () {
+      final list = QuizListDto.fromJson(valid);
+      expect(list.questions.length, 2);
+      expect(list.toDomain().map((q) => q.answer), ['a', 'd']);
+    });
+
+    test('parses the 4-question Milo list end-to-end', () {
+      final list = QuizListDto.fromJson({
+        'questions': [
+          {
+            'question': 'What is the name of the little kitten in the poem?',
+            'options': ['Milo', 'Pip', 'Luna', 'Whiskers'],
+            'answer': 'Milo',
+          },
+          {
+            'question': 'What was Milo chasing at the start of the poem?',
+            'options': ['A red ball', 'Silver raindrops', 'A yellow bird', 'A wet leaf'],
+            'answer': 'Silver raindrops',
+          },
+          {
+            'question': 'Who came out of the hedge to help Milo find his way?',
+            'options': ['A friendly firefly', 'A buzzing bee', 'A robin', 'A hedgehog'],
+            'answer': 'A friendly firefly',
+          },
+          {
+            'question': 'Where did Milo fall asleep at the end?',
+            'options': ['In a tree', 'Under the hedge', 'On his warm blanket at home', 'By the puddles'],
+            'answer': 'On his warm blanket at home',
+          },
+        ],
+      });
+      expect(list.questions.length, 4);
+      expect(list.toDomain().last.answer, 'On his warm blanket at home');
+    });
+
+    test('throws when "questions" is missing', () {
+      expect(
+        () => QuizListDto.fromJson({}),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('throws when "questions" is empty', () {
+      expect(
+        () => QuizListDto.fromJson({'questions': []}),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('throws when an inner question is malformed', () {
+      expect(
+        () => QuizListDto.fromJson({
+          'questions': [
+            {'question': 'ok', 'options': ['a', 'b'], 'answer': 'a'},
+            {'question': 'bad', 'options': []},
+          ],
+        }),
+        throwsA(isA<FormatException>()),
+      );
+    });
+  });
 }

@@ -6,12 +6,17 @@ import 'package:peblo_story_buddy/features/story_buddy/data/models/quiz_model.da
 import 'package:peblo_story_buddy/features/story_buddy/presentation/widgets/option_tile.dart';
 import 'package:peblo_story_buddy/features/story_buddy/presentation/widgets/quiz_card.dart';
 import 'package:peblo_story_buddy/features/story_buddy/presentation/providers/quiz_provider.dart';
+import 'package:peblo_story_buddy/l10n/app_localizations.dart';
 
 void main() {
   Widget host(Widget child, {List<Override> overrides = const []}) {
     return ProviderScope(
       overrides: overrides,
-      child: MaterialApp(home: Scaffold(body: child)),
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: child),
+      ),
     );
   }
 
@@ -30,7 +35,12 @@ void main() {
       }).toDomain();
 
       await tester.pumpWidget(host(
-        QuizCard(question: q, onAnswer: (_) {}),
+        QuizCard(
+          question: q,
+          onAnswer: (_) {},
+          currentIndex: 0,
+          totalCount: 4,
+        ),
       ));
 
       expect(
@@ -48,7 +58,12 @@ void main() {
       }).toDomain();
 
       await tester.pumpWidget(host(
-        QuizCard(question: q, onAnswer: (_) {}),
+        QuizCard(
+          question: q,
+          onAnswer: (_) {},
+          currentIndex: 0,
+          totalCount: 3,
+        ),
       ));
 
       expect(find.byType(OptionTile), findsNWidgets(3));
@@ -60,6 +75,13 @@ void main() {
 
     testWidgets('renders N options for a 5-option quiz without code changes',
         (tester) async {
+      // Use a generous viewport so the card has room for 5 options +
+      // header + progress pill + result row without overflowing.
+      tester.view.physicalSize = const Size(900, 1800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final q = QuizDto.fromJson({
         'question': 'Pick an odd number',
         'options': ['One', 'Two', 'Three', 'Four', 'Five'],
@@ -67,7 +89,12 @@ void main() {
       }).toDomain();
 
       await tester.pumpWidget(host(
-        QuizCard(question: q, onAnswer: (_) {}),
+        QuizCard(
+          question: q,
+          onAnswer: (_) {},
+          currentIndex: 0,
+          totalCount: 5,
+        ),
       ));
 
       expect(find.byType(OptionTile), findsNWidgets(5));
@@ -87,6 +114,8 @@ void main() {
         QuizCard(
           question: q,
           onAnswer: (v) => picked = v,
+          currentIndex: 0,
+          totalCount: 4,
         ),
       ));
 
@@ -110,12 +139,16 @@ void main() {
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: QuizCard(
               question: q,
               onAnswer: (v) => container
                   .read(quizControllerProvider.notifier)
                   .markWrong(v),
+              currentIndex: 0,
+              totalCount: 4,
             ),
           ),
         ),
@@ -130,6 +163,28 @@ void main() {
       final state = container.read(quizControllerProvider);
       expect(state, isA<QuizWrong>());
       expect((state as QuizWrong).selected, 'Red');
+    });
+
+    testWidgets('progress pill reflects current/total', (tester) async {
+      final q = QuizDto.fromJson({
+        'question': 'q',
+        'options': ['a', 'b'],
+        'answer': 'a',
+      }).toDomain();
+
+      await tester.pumpWidget(host(
+        QuizCard(
+          question: q,
+          onAnswer: (_) {},
+          currentIndex: 2,
+          totalCount: 4,
+        ),
+      ));
+
+      // 3rd question out of 4 — hard-coded English fallback is fine here,
+      // it tests the widget shape independent of localization lookups.
+      expect(find.text('Question 3 of 4'), findsOneWidget);
+      await flushAnimations(tester);
     });
   });
 }
