@@ -31,6 +31,10 @@ dependencies:
   # Typography
   google_fonts: ^6.1.0
 
+  # Persistent log file location (used by AppLogger to keep a bounded
+  # JSON-lines error log under the app's cache directory).
+  path_provider: ^2.1.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

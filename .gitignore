@@ -27,6 +27,8 @@ android/.gradle/
 android/captures/
 android/local.properties
 android/key.properties
+android/key.properties.local
+android/keystores/
 android/**/GeneratedPluginRegistrant.java
 
 # iOS
