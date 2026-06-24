@@ -30,9 +30,42 @@ android/key.properties
 android/key.properties.local
 android/keystores/
 android/**/GeneratedPluginRegistrant.java
+android/**/build/
+android/app/release/
+android/.idea/
+android/*.jks
+android/*.keystore
 
 # iOS
 ios/Pods/
 ios/.symlinks/
 ios/Flutter/Generated.xcconfig
 ios/Flutter/flutter_export_environment.sh
+ios/Flutter/Flutter.podspec
+ios/Pods/
+ios/.idea/
+ios/**/*.pbxuser
+ios/**/*.mode1v3
+ios/**/*.mode2v3
+ios/**/*.perspectivev3
+ios/**/*.xcworkspace/xcuserdata/
+ios/**/*.xcworkspace/xcshareddata/
+ios/Runner/GoogleService-Info.plist
+ios/**/*.ipa
+ios/**/*.dSYM/
+
+# Sensitive files
+*.jks
+*.keystore
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+GoogleService-Info.plist
+google-services.json
+.env
+.env.local
+*.secrets
+credentials.json
+firebase-key.json
