@@ -42,7 +42,13 @@ lib/
 test/
 ├── quiz_model_test.dart   (4 tests: 3/4/5 option JSONs + validation)
 └── quiz_card_test.dart    (5 widget tests: data-driven rendering)
+
+web/
+├── index.html             (Web entry point)
+└── assets/                (Web-specific assets)
 ```
+
+**Note**: `ios/` and `android/` folders are generated locally and excluded from Git for security (see [Sensitive Files & Git Security](#-sensitive-files--git-security)).
 
 ---
 
@@ -224,12 +230,41 @@ unnecessary once I keyed the wrapper widget on the wrong-selection string.
 
 ## ▶️ Running
 
+### Android / iOS
 ```bash
 cd peblo_story_buddy
 flutter pub get
 flutter run
+```
+
+### Web
+```bash
+cd peblo_story_buddy
+flutter pub get
+flutter run -d web-server
+# App opens at http://localhost:51541
+```
+
+### Tests
+```bash
 flutter test
 ```
+
+---
+
+## 🔒 Sensitive Files & Git Security
+
+**Platform-specific folders** (`ios/`, `android/`) are **excluded from version control** to protect sensitive build configurations:
+
+- Keystores and signing certificates
+- Firebase configuration files
+- API keys and credentials
+- Build artifacts and caches
+
+See `.gitignore` for the complete list of excluded patterns. These folders should be:
+1. Generated locally from Flutter (`flutter pub get`)
+2. Never committed to Git
+3. Managed through secure CI/CD pipelines for builds
 
 ---
 
